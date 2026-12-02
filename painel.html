@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farma Sylveon - Painel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 25C15 9 3 12 5 24c-2 12 10 15 19 1z" fill="#d63f82"/><path d="M24 25c9-16 21-13 19-1 2 12-10 15-19 1z" fill="#d63f82"/><path d="M22 28c-3 7-6 11-11 13 3-8 5-12 8-15zM26 28c3 7 6 11 11 13-3-8-5-12-8-15z" fill="#5fb8e6"/><circle cx="24" cy="25" r="5" fill="#8fd0f0" stroke="#fff" stroke-width="1.5"/></svg>Farma Sylveon</div>
+    <div class="quem"><span id="nome-usuario"></span><small id="perfil-usuario"></small></div>
+    <button class="btn-sair" id="sair">Sair</button>
+  </header>
+
+  <main class="conteudo">
+    <h1>Painel da farmácia</h1>
+    <p class="sub" id="sub-painel"></p>
+
+    <div class="abas" role="tablist">
+      <button class="aba" role="tab" data-aba="estoque" aria-selected="true">Estoque</button>
+      <button class="aba" role="tab" data-aba="usuarios" aria-selected="false" data-so="admin">Usuários</button>
+      <button class="aba" role="tab" data-aba="pedidos" aria-selected="false" data-so="admin">Pedidos</button>
+    </div>
+
+    <!-- ESTOQUE (adm e funcionário) -->
+    <section id="aba-estoque">
+      <div class="resumo">
+        <div><b id="r-produtos">0</b><span>Produtos cadastrados</span></div>
+        <div><b id="r-unidades">0</b><span>Unidades em estoque</span></div>
+        <div><b id="r-baixo">0</b><span>Com estoque baixo (até 10)</span></div>
+        <div data-so="admin"><b id="r-valor">R$ 0,00</b><span>Valor total em estoque</span></div>
+      </div>
+      <div class="barra">
+        <input type="search" id="busca" placeholder="Buscar produto ou categoria" aria-label="Buscar produto">
+        <button class="btn" id="novo-produto">Adicionar produto</button>
+      </div>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Produto</th><th>Categoria</th><th class="num">Preço</th><th class="num">Estoque</th><th>Situação</th><th class="num">Ações</th></tr></thead>
+          <tbody id="lista-produtos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- USUÁRIOS (somente adm) -->
+    <section id="aba-usuarios" hidden data-so="admin">
+      <div class="barra"><button class="btn" id="novo-usuario">Cadastrar funcionário</button></div>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th class="num">Ações</th></tr></thead>
+          <tbody id="lista-usuarios"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PEDIDOS (somente adm) -->
+    <section id="aba-pedidos" hidden data-so="admin">
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th class="num">Total</th></tr></thead>
+          <tbody id="lista-pedidos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- modal de produto -->
+  <dialog id="dlg-produto">
+    <form id="form-produto" method="dialog" novalidate>
+      <h2 id="titulo-produto">Adicionar produto</h2>
+      <div class="msg-erro" id="erro-produto" role="alert"></div>
+      <div class="campo"><label for="p-nome">Nome</label><input id="p-nome" required></div>
+      <div class="campo"><label for="p-cat">Categoria</label>
+        <input id="p-cat" list="categorias" required><datalist id="categorias"></datalist></div>
+      <div class="linha2">
+        <div class="campo"><label for="p-preco">Preço (R$)</label><input id="p-preco" type="number" min="0.01" step="0.01" required>
+          <small id="dica-preco"></small></div>
+        <div class="campo"><label for="p-estoque">Estoque (unidades)</label><input id="p-estoque" type="number" min="0" step="1" required></div>
+      </div>
+      <div class="rodape-modal">
+        <button type="button" class="btn btn-sec" data-fechar="dlg-produto">Cancelar</button>
+        <button type="submit" class="btn">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- modal de funcionário -->
+  <dialog id="dlg-usuario">
+    <form id="form-usuario" method="dialog" novalidate>
+      <h2>Cadastrar funcionário</h2>
+      <div class="msg-erro" id="erro-usuario" role="alert"></div>
+      <div class="campo"><label for="u-nome">Nome</label><input id="u-nome" required></div>
+      <div class="campo"><label for="u-email">E-mail</label><input id="u-email" type="email" required></div>
+      <div class="campo"><label for="u-senha">Senha</label><input id="u-senha" type="password" minlength="6" required><small>Mínimo de 6 caracteres.</small></div>
+      <div class="rodape-modal">
+        <button type="button" class="btn btn-sec" data-fechar="dlg-usuario">Cancelar</button>
+        <button type="submit" class="btn">Cadastrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Permissões de cada perfil. As regras são conferidas de novo nas funções que alteram dados.
+    const PERMISSOES = {
+      admin:       { alterarPreco: true,  gerenciarUsuarios: true,  verPedidos: true  },
+      funcionario: { alterarPreco: false, gerenciarUsuarios: false, verPedidos: false }
+    };
+
+    let usuario, pode, editandoId = null;
+    const $ = id => document.getElementById(id);
+
+    (async () => {
+      await iniciarDB();
+      usuario = Auth.exigir(['admin', 'funcionario']);
+      if (!usuario) return;
+      pode = PERMISSOES[usuario.perfil];
+
+      $('nome-usuario').textContent = usuario.nome;
+      $('perfil-usuario').textContent = NOMES_PERFIL[usuario.perfil];
+      $('sub-painel').textContent = pode.alterarPreco
+        ? 'Você tem acesso total: produtos, preços, estoque, usuários e pedidos.'
+        : 'Você pode adicionar e remover produtos e ver o estoque. Só o administrador altera preços.';
+      if (usuario.perfil !== 'admin') document.querySelectorAll('[data-so="admin"]').forEach(el => el.remove());
+
+      desenharTudo();
+    })();
+
+    $('sair').onclick = () => Auth.sair();
+
+    /* ---------- abas ---------- */
+    document.querySelectorAll('.aba').forEach(aba => aba.onclick = () => {
+      document.querySelectorAll('.aba').forEach(a => a.setAttribute('aria-selected', a === aba));
+      ['estoque', 'usuarios', 'pedidos'].forEach(n => { const s = $('aba-' + n); if (s) s.hidden = n !== aba.dataset.aba; });
+    });
+
+    document.querySelectorAll('[data-fechar]').forEach(b => b.onclick = () => $(b.dataset.fechar).close());
+
+    /* ---------- estoque ---------- */
+    const situacao = q => q === 0 ? ['zero', 'Esgotado'] : q <= 10 ? ['baixo', 'Estoque baixo'] : ['ok', 'Em estoque'];
+
+    function desenharEstoque() {
+      const todos = DB.get('produtos', []);
+      const termo = $('busca').value.trim().toLowerCase();
+      const lista = todos.filter(p => (p.nome + ' ' + p.categoria).toLowerCase().includes(termo));
+
+      $('r-produtos').textContent = todos.length;
+      $('r-unidades').textContent = todos.reduce((s, p) => s + p.estoque, 0);
+      $('r-baixo').textContent = todos.filter(p => p.estoque <= 10).length;
+      if ($('r-valor')) $('r-valor').textContent = brl(todos.reduce((s, p) => s + p.preco * p.estoque, 0));
+
+      $('categorias').innerHTML = [...new Set(todos.map(p => p.categoria))].map(c => `<option value="${esc(c)}">`).join('');
+
+      $('lista-produtos').innerHTML = lista.length ? lista.map(p => {
+        const [cls, rotulo] = situacao(p.estoque);
+        return `<tr>
+          <td>${esc(p.nome)}</td><td>${esc(p.categoria)}</td>
+          <td class="num">${brl(p.preco)}</td><td class="num">${p.estoque}</td>
+          <td><span class="tag ${cls}">${rotulo}</span></td>
+          <td class="acoes">
+            <button class="btn btn-sec btn-peq" data-editar="${p.id}">${pode.alterarPreco ? 'Editar' : 'Ajustar estoque'}</button>
+            <button class="btn btn-perigo btn-peq" data-remover="${p.id}">Remover</button>
+          </td></tr>`;
+      }).join('') : '<tr><td colspan="6" class="vazio">Nenhum produto encontrado. Ajuste a busca ou adicione um produto.</td></tr>';
+    }
+
+    $('busca').oninput = desenharEstoque;
+    $('lista-produtos').onclick = e => {
+      const ed = e.target.closest('[data-editar]'), rm = e.target.closest('[data-remover]');
+      if (ed) abrirProduto(Number(ed.dataset.editar));
+      if (rm) removerProduto(Number(rm.dataset.remover));
+    };
+    $('novo-produto').onclick = () => abrirProduto(null);
+
+    function abrirProduto(id) {
+      editandoId = id;
+      const p = id ? DB.get('produtos', []).find(x => x.id === id) : { nome: '', categoria: '', preco: '', estoque: '' };
+      $('titulo-produto').textContent = id ? (pode.alterarPreco ? 'Editar produto' : 'Ajustar estoque') : 'Adicionar produto';
+      $('p-nome').value = p.nome; $('p-cat').value = p.categoria;
+      $('p-preco').value = p.preco; $('p-estoque').value = p.estoque;
+
+      // Funcionário: pode informar o preço ao cadastrar, mas não muda o preço de um produto existente.
+      const travaPreco = id && !pode.alterarPreco;
+      $('p-preco').disabled = travaPreco;
+      $('p-nome').disabled = $('p-cat').disabled = !!(id && !pode.alterarPreco);
+      $('dica-preco').textContent = travaPreco ? 'Somente o administrador altera preços.' : '';
+      $('erro-produto').classList.remove('on');
+      $('dlg-produto').showModal();
+    }
+
+    $('form-produto').addEventListener('submit', e => {
+      e.preventDefault();
+      const nome = $('p-nome').value.trim(), cat = $('p-cat').value.trim();
+      const preco = Number($('p-preco').value), estq = Number($('p-estoque').value);
+      const erro = m => { $('erro-produto').textContent = m; $('erro-produto').classList.add('on'); };
+      if (!nome || !cat) return erro('Preencha o nome e a categoria.');
+      if (!(preco > 0)) return erro('Informe um preço maior que zero.');
+      if (!Number.isInteger(estq) || estq < 0) return erro('O estoque deve ser um número inteiro, de 0 para cima.');
+
+      const produtos = DB.get('produtos', []);
+      if (editandoId) {
+        const p = produtos.find(x => x.id === editandoId);
+        if (pode.alterarPreco) { p.nome = nome; p.categoria = cat; p.preco = preco; }
+        p.estoque = estq; // preço, nome e categoria permanecem intactos para o funcionário
+      } else {
+        produtos.push({ id: DB.proximoId(produtos), nome, categoria: cat, preco, estoque: estq });
+      }
+      DB.set('produtos', produtos);
+      $('dlg-produto').close();
+      desenharEstoque();
+      aviso(editandoId ? 'Produto atualizado' : 'Produto adicionado');
+    });
+
+    function removerProduto(id) {
+      const produtos = DB.get('produtos', []);
+      const p = produtos.find(x => x.id === id);
+      if (!p || !confirm(`Remover "${p.nome}" do catálogo? Essa ação não pode ser desfeita.`)) return;
+      DB.set('produtos', produtos.filter(x => x.id !== id));
+      desenharEstoque();
+      aviso('Produto removido');
+    }
+
+    /* ---------- usuários (somente adm) ---------- */
+    function desenharUsuarios() {
+      if (!pode.gerenciarUsuarios) return;
+      $('lista-usuarios').innerHTML = DB.get('usuarios', []).map(u => `<tr>
+        <td>${esc(u.nome)}</td><td>${esc(u.email)}</td><td>${NOMES_PERFIL[u.perfil]}</td>
+        <td class="acoes">${u.id === usuario.id || u.perfil === 'admin'
+          ? '<span class="sem-permissao">Não removível</span>'
+          : `<button class="btn btn-perigo btn-peq" data-rm-usuario="${u.id}">Remover</button>`}</td></tr>`).join('');
+    }
+
+    if ($('lista-usuarios')) $('lista-usuarios').onclick = e => {
+      const b = e.target.closest('[data-rm-usuario]');
+      if (!b || !pode.gerenciarUsuarios) return;
+      const id = Number(b.dataset.rmUsuario);
+      const u = DB.get('usuarios', []).find(x => x.id === id);
+      if (!u || !confirm(`Remover a conta de ${u.nome}?`)) return;
+      DB.set('usuarios', DB.get('usuarios', []).filter(x => x.id !== id));
+      desenharUsuarios();
+      aviso('Usuário removido');
+    };
+
+    if ($('novo-usuario')) $('novo-usuario').onclick = () => {
+      $('form-usuario').reset(); $('erro-usuario').classList.remove('on'); $('dlg-usuario').showModal();
+    };
+
+    $('form-usuario').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!pode.gerenciarUsuarios) return;
+      const nome = $('u-nome').value.trim(), email = $('u-email').value.trim().toLowerCase(), senha = $('u-senha').value;
+      const erro = m => { $('erro-usuario').textContent = m; $('erro-usuario').classList.add('on'); };
+      if (nome.length < 3) return erro('Informe o nome completo.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return erro('Informe um e-mail válido.');
+      if (senha.length < 6) return erro('A senha precisa ter pelo menos 6 caracteres.');
+      const usuarios = DB.get('usuarios', []);
+      if (usuarios.some(u => u.email === email)) return erro('Já existe uma conta com esse e-mail.');
+      usuarios.push({ id: DB.proximoId(usuarios), nome, email, senha: await gerarHash(senha), perfil: 'funcionario' });
+      DB.set('usuarios', usuarios);
+      $('dlg-usuario').close();
+      desenharUsuarios();
+      aviso('Funcionário cadastrado');
+    });
+
+    /* ---------- pedidos (somente adm) ---------- */
+    function desenharPedidos() {
+      if (!pode.verPedidos) return;
+      const pedidos = DB.get('pedidos', []).slice().reverse();
+      $('lista-pedidos').innerHTML = pedidos.length ? pedidos.map(p => `<tr>
+        <td>#${p.id}</td><td>${new Date(p.data).toLocaleString('pt-BR')}</td><td>${esc(p.clienteNome)}</td>
+        <td>${p.itens.map(i => `${i.qtd}× ${esc(i.nome)}`).join(', ')}</td><td>${esc(p.pagamento)}</td>
+        <td class="num">${brl(p.total)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="vazio">Nenhum pedido ainda. As compras dos clientes aparecem aqui.</td></tr>';
+    }
+
+    function desenharTudo() { desenharEstoque(); desenharUsuarios(); desenharPedidos(); }
+  </script>
+</body>
+</html>

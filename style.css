@@ -1,9 +1,11 @@
 :root {
-  --red: #e22d38;
-  --red-dark: #b91f29;
-  --red-pale: #fff1f2;
-  --text: #2d2526;
-  --muted: #7d7374;
+  --rosa: #d63f82;
+  --rosa-dark: #b32d68;
+  --rosa-pale: #fff0f6;
+  --text: #3a2440;
+  --muted: #75677a;
+  --azul: #5fb8e6;
+  --azul-pale: #e8f6fd;
 }
 
 * {
@@ -16,7 +18,7 @@ body {
   min-height: 100vh;
   font-family: "Manrope", sans-serif;
   color: var(--text);
-  background: #f8f7f7;
+  background: #fff7fb;
 }
 
 .login-page {
@@ -32,8 +34,8 @@ body {
   flex-direction: column;
   justify-content: space-between;
   padding: 44px 9%;
-  color: #fff;
-  background: linear-gradient(145deg, #d91f2b 0%, #ef3b43 58%, #f04f55 100%);
+  color: #4a1f45;
+  background: linear-gradient(150deg, #ffd9ea 0%, #ffc4de 52%, #bfe6f8 100%);
 }
 
 .brand {
@@ -53,13 +55,13 @@ body {
   height: 42px;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 8px 20px rgba(124, 10, 18, 0.18);
+  box-shadow: 0 8px 20px rgba(120, 30, 80, 0.18);
 }
 
 .cross {
   position: absolute;
   border-radius: 3px;
-  background: var(--red);
+  background: var(--rosa);
 }
 
 .cross.vertical {
@@ -133,7 +135,7 @@ body {
   place-items: center;
   padding: 40px;
   background:
-    radial-gradient(circle at 90% 10%, rgba(226, 45, 56, 0.045), transparent 22%),
+    radial-gradient(circle at 90% 10%, rgba(214, 63, 130, 0.045), transparent 22%),
     #fff;
 }
 
@@ -186,8 +188,8 @@ body {
 }
 
 .field input:focus {
-  border-color: var(--red);
-  box-shadow: 0 0 0 4px var(--red-pale);
+  border-color: var(--rosa);
+  box-shadow: 0 0 0 4px var(--rosa-pale);
 }
 
 .form-options {
@@ -208,17 +210,17 @@ body {
 .remember input {
   width: 16px;
   height: 16px;
-  accent-color: var(--red);
+  accent-color: var(--rosa);
 }
 
 a {
-  color: var(--red);
+  color: var(--rosa);
   font-weight: 700;
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--red-dark);
+  color: var(--rosa-dark);
   text-decoration: underline;
 }
 
@@ -228,8 +230,8 @@ button {
   border: 0;
   border-radius: 10px;
   color: #fff;
-  background: var(--red);
-  box-shadow: 0 12px 24px rgba(226, 45, 56, 0.22);
+  background: var(--rosa);
+  box-shadow: 0 12px 24px rgba(214, 63, 130, 0.22);
   font: inherit;
   font-size: 15px;
   font-weight: 800;
@@ -239,8 +241,8 @@ button {
 
 button:hover {
   transform: translateY(-2px);
-  background: var(--red-dark);
-  box-shadow: 0 15px 28px rgba(185, 31, 41, 0.25);
+  background: var(--rosa-dark);
+  box-shadow: 0 15px 28px rgba(179, 45, 104, 0.25);
 }
 
 .register {
@@ -308,3 +310,62 @@ button:hover {
     font-size: 28px;
   }
 }
+
+/* ===== Mensagens e contas de teste (login/cadastro) ===== */
+.erro {
+  display: none;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--rosa-dark);
+  background: var(--rosa-pale);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.erro.visivel { display: block; }
+
+.contas-teste {
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px dashed #e7dfe0;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.contas-teste strong { display: block; margin-bottom: 8px; color: var(--text); }
+
+.contas-teste button {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid #efe7e8;
+  border-radius: 8px;
+  color: var(--text);
+  background: #fff;
+  box-shadow: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.contas-teste button:hover {
+  transform: none;
+  background: var(--rosa-pale);
+  box-shadow: none;
+}
+
+/* ===== Tema Sylveon: rosa, azul-claro e fitas ===== */
+.brand, .brand-content h1, .login-card h2 { font-family: "Fredoka", "Manrope", sans-serif; }
+.brand-content h1 { letter-spacing: -1px; font-weight: 600; }
+.eyebrow { letter-spacing: .2px; font-size: 14px; font-weight: 700; opacity: 1; color: #b32d68; }
+.brand-description { opacity: 1; }
+.brand-mark { display: grid; place-items: center; }
+.brand-mark svg { width: 100%; height: 100%; padding: 4px; }
+.fitas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.erro { border-left: 4px solid #c2185b; }
+.login-card input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid rgba(95, 184, 230, .6); outline-offset: 2px; }
+.field input:focus { border-color: var(--azul); box-shadow: 0 0 0 4px var(--azul-pale); }

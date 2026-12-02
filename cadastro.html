@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farma Sylveon - Cadastro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login-page">
+    <section class="brand-panel" aria-label="Sobre a Farmácia">
+      <div class="brand">
+        <div class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 25C15 9 3 12 5 24c-2 12 10 15 19 1z" fill="#d63f82"/><path d="M24 25c9-16 21-13 19-1 2 12-10 15-19 1z" fill="#d63f82"/><path d="M22 28c-3 7-6 11-11 13 3-8 5-12 8-15zM26 28c3 7 6 11 11 13-3-8-5-12-8-15z" fill="#5fb8e6"/><circle cx="24" cy="25" r="5" fill="#8fd0f0" stroke="#fff" stroke-width="1.5"/></svg></div>
+        <span>Farma Sylveon</span>
+      </div>
+
+      <div class="brand-content">
+        <p class="eyebrow">Cuidado com carinho</p>
+        <h1>Saúde com laço<br>e muito carinho.</h1>
+        <p class="brand-description">Encontre o que você precisa e cuide de quem você ama, com a gentileza de uma Sylveon.</p>
+      </div>
+
+      <svg class="fitas" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-30 150C90 60 200 210 330 110S520 30 650 110" fill="none" stroke="#8fd0f0" stroke-width="30" stroke-linecap="round" opacity=".8"/>
+        <path d="M-30 190C90 100 200 250 330 150S520 70 650 150" fill="none" stroke="#d63f82" stroke-width="9" stroke-linecap="round" opacity=".45"/>
+        <path d="M-40 770C80 690 190 820 330 740S530 690 660 750" fill="none" stroke="#8fd0f0" stroke-width="34" stroke-linecap="round" opacity=".85"/>
+        <path d="M-40 810C80 730 190 860 330 780S530 730 660 790" fill="none" stroke="#d63f82" stroke-width="10" stroke-linecap="round" opacity=".4"/>
+        <g fill="#fff"><path transform="translate(480 260)" d="M0-16 3-3 16 0 3 3 0 16-3 3-16 0-3-3z"/><path transform="translate(90 330) scale(.7)" d="M0-16 3-3 16 0 3 3 0 16-3 3-16 0-3-3z"/><path transform="translate(420 520) scale(.5)" d="M0-16 3-3 16 0 3 3 0 16-3 3-16 0-3-3z"/></g>
+      </svg>
+    </section>
+
+    <section class="form-panel">
+      <form class="login-card" id="form-cadastro" novalidate>
+        <h2>Crie sua conta</h2>
+        <p class="subtitle">Cadastre-se para comprar na Farma Sylveon</p>
+
+        <div class="erro" id="erro" role="alert"></div>
+
+        <div class="field">
+          <label for="nome">Nome completo</label>
+          <input type="text" id="nome" name="nome" placeholder="Seu nome" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" placeholder="seu@email.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input type="password" id="password" name="password" placeholder="Mínimo de 6 caracteres" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="confirma">Confirmar senha</label>
+          <input type="password" id="confirma" name="confirma" placeholder="Repita a senha" autocomplete="new-password" required>
+        </div>
+
+        <button type="submit">Criar conta</button>
+        <p class="register">Já tem conta? <a href="index.html">Entrar</a></p>
+      </form>
+    </section>
+  </main>
+  <script src="js/app.js"></script>
+  <script>
+    const form = document.getElementById('form-cadastro');
+    const erro = document.getElementById('erro');
+    const falha = msg => { erro.textContent = msg; erro.classList.add('visivel'); };
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      await iniciarDB();
+      const nome = form.elements.nome.value.trim();
+      const email = form.elements.email.value.trim().toLowerCase();
+      if (nome.length < 3) return falha('Informe seu nome completo.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return falha('Informe um e-mail válido.');
+      if (form.elements.password.value.length < 6) return falha('A senha precisa ter pelo menos 6 caracteres.');
+      if (form.elements.password.value !== form.elements.confirma.value) return falha('As senhas não são iguais.');
+      const usuarios = DB.get('usuarios', []);
+      if (usuarios.some(u => u.email === email)) return falha('Já existe uma conta com esse e-mail. Use a opção Entrar.');
+      const novo = { id: DB.proximoId(usuarios), nome, email, senha: await gerarHash(form.elements.password.value), perfil: 'cliente' };
+      usuarios.push(novo);
+      DB.set('usuarios', usuarios);
+      Auth.entrar(novo, false);
+      location.href = 'loja.html';
+    });
+  </script>
+</body>
+</html>
